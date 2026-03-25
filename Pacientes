@@ -1,0 +1,160 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+	int codigo;
+	char nome[50];
+	int senha;
+	
+}Paciente;
+typedef struct No {
+	Paciente dados;
+	struct No *proximo;	
+}No;
+typedef struct {
+	No *inicio;
+	No *fim;
+}Fila;
+
+Fila inicializarFila () {
+  Fila novaFila;
+  novaFila.inicio = NULL;
+  novaFila.fim = NULL;
+    return novaFila;
+}
+int Vazia(Fila fila) {
+	if(fila.inicio == NULL){
+	return 1;
+}else{
+	return 0;
+}	
+}
+void inserir(Fila *f, Paciente novoPaciente){
+	No *novoNo = (No*) malloc(sizeof(No));
+	novoNo->dados = novoPaciente;
+	novoNo->proximo = NULL;
+	   if(Vazia(*f)){
+	   	f->inicio = novoNo;
+	   }else {
+	   	f->fim->proximo = novoNo;
+	   }
+	   f->fim = novoNo;
+}
+void chamarPaciente(Fila *f) {
+    if (Vazia(*f) == 1) {
+        printf("Nenhum paciente na fila de espera!\n");
+        return;
+    }
+
+    No *cadeiraChamada = f->inicio;
+    Paciente pacienteDaVez = cadeiraChamada->dados;
+
+    f->inicio = f->inicio->proximo;
+
+    if (f->inicio == NULL) {
+        f->fim = NULL;
+    }
+
+    free(cadeiraChamada);
+    printf("\n>>> Paciente %s chamado para o consultorio! <<<\n", pacienteDaVez.nome);
+}
+void exibirFila(Fila fila){
+	if(Vazia(fila) == 1){
+	 printf("A fila esta vazia\n");
+	 return;
+}
+  No *auxiliar = fila.inicio;
+  while (auxiliar != NULL) {
+  printf("Codigo: %d | Nome: %s | Senha: %d\n", auxiliar->dados.codigo, auxiliar->dados.nome, auxiliar->dados.senha);
+    auxiliar = auxiliar->proximo;
+   }  	
+}
+void reiniciarFila( Fila *f){
+	No *auxiliar = f->inicio;
+	while(auxiliar !=NULL){
+		f->inicio = f->inicio->proximo;
+		free(auxiliar);
+		auxiliar = f->inicio;
+	}
+	f->fim = NULL;
+	printf("A fila foi reiniciada!!!\n ");	
+}
+void buscarPaciente (Fila fila, int codigo){
+
+	if(Vazia(fila) == 1){
+		printf("a fila esta vazia !\n");
+		return;
+}
+	No*auxiliar = fila.inicio;
+	while(auxiliar !=NULL){
+		if (auxiliar->dados.codigo == codigo) {
+			printf("Codigo: %d | Nome: %s | Senha: %d\n", auxiliar->dados.codigo, auxiliar->dados.nome, auxiliar->dados.senha);
+			return;
+	}
+	auxiliar = auxiliar->proximo;	
+	
+}
+printf("Paciente n�o encontrado!\n");	
+}
+int main () {
+Fila minhaFila;
+minhaFila.inicio = NULL;
+minhaFila.fim = NULL;
+int opcao;
+int codigoBusca;
+Paciente p;
+ do {
+  
+printf("\n--- MENU DO CONSULTORIO ---\n");
+printf("1. Inserir Paciente\n");
+printf("2. Chamar Paciente\n");
+printf("3. Exibir Fila\n");
+printf("4. Buscar Paciente\n");
+printf("5. Reiniciar Fila\n");
+printf("0. Sair\n");
+printf("Escolha uma opcao: ");
+scanf("%d", &opcao);
+    switch(opcao) {
+            case 1:
+                printf("\n--- Novo Paciente ---\n");
+                printf("Codigo: ");
+                scanf("%d", &p.codigo);
+                printf("Nome: ");
+                scanf("%s", p.nome); 
+                printf("Senha: ");
+                scanf("%d", &p.senha);
+                
+                inserir(&minhaFila, p); // Usamos & porque altera a fila
+                break; // O break impede que ele rode os comandos das op��es de baixo!
+                
+            case 2:
+                chamarPaciente(&minhaFila); // Usamos & porque altera a fila (remove)
+                break;
+                
+            case 3:
+                exibirFila(minhaFila); // Sem & porque s� vai olhar
+                break;
+                
+            case 4:
+                printf("\nQual codigo deseja buscar? ");
+                scanf("%d", &codigoBusca);
+                buscarPaciente(minhaFila, codigoBusca); // Sem & porque s� vai olhar
+                break;
+                
+            case 5:
+                reiniciarFila(&minhaFila); // Usamos & porque apaga a fila toda
+                break;
+                
+            case 0:
+                printf("\nEncerrando o sistema do consultorio...\n");
+                break;
+                
+            default:
+                printf("\nOpcao invalida! Digite um numero do menu.\n");
+        }
+
+
+} while (opcao != 0);
+}
+
+
